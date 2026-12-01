@@ -1814,5 +1814,49 @@ class TestReviewEvaluator(unittest.TestCase):
         self.assertEqual(r["case_outcomes"], {"case-01": "TN", "case-02": "TP"})
 
 
+    def test_empty_ground_truth_is_rejected(self):
+        """An empty answer key must not silently turn submitted cases into clean cases."""
+        with self.assertRaisesRegex(ValueError, "Ground truth must contain"):
+            evaluate_benchmark(
+                {"cases": []},
+                [
+                    {
+                        "reviewer": "Reviewer-A",
+                        "case_id": "case-01",
+                        "status": "completed",
+                        "findings": [],
+                    }
+                ],
+            )
+
+    def test_duplicate_reviewer_case_submission_is_rejected(self):
+        """Repeated reviewer/case rows must not silently overwrite an earlier run."""
+        gt_data = {"cases": [{"case_id": "case-01", "ground_truth": []}]}
+        reviews = [
+            {"reviewer": "Reviewer-A", "case_id": "case-01", "status": "completed", "findings": []},
+            {"reviewer": "Reviewer-A", "case_id": "case-01", "status": "completed", "findings": []},
+        ]
+        with self.assertRaisesRegex(ValueError, "Duplicate review submission"):
+            evaluate_benchmark(gt_data, reviews)
+
+    def test_false_positive_fingerprint_normalizes_case_and_internal_whitespace(self):
+        """Case and repeated whitespace differences should not inflate duplicate FP counts."""
+        gt_data = {"cases": [{"case_id": "case-01", "ground_truth": [{"bug_id": "BUG-01"}]}]}
+        reviews = [
+            {
+                "reviewer": "Reviewer-A",
+                "case_id": "case-01",
+                "status": "completed",
+                "findings": [
+                    {"type": "bug", "description": "  Cache   invalidation   is broken "},
+                    {"type": "bug", "description": "cache invalidation is broken"},
+                ],
+            }
+        ]
+        result = evaluate_benchmark(gt_data, reviews)[0]
+        self.assertEqual(result["fp"], 1)
+        self.assertEqual(result["duplicates"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
