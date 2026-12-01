@@ -148,12 +148,6 @@ def _extract_reviewer_cases(
                     continue
                 if reviewer_name not in reviewer_cases:
                     reviewer_cases[reviewer_name] = {}
-                if case_id in reviewer_cases[reviewer_name]:
-                    raise ValueError(
-                        f"Duplicate review submission for reviewer {reviewer_name!r}, "
-                        f"case {case_id!r}. Use one submission per reviewer/case; "
-                        "repeated attempts need distinct run-level identities."
-                    )
                 reviewer_cases[reviewer_name][case_id] = {
                     "status": _normalize_status(review.get("status")),
                     "findings": _safe_list(review.get("findings")),
@@ -172,6 +166,12 @@ def _extract_reviewer_cases(
                     reviewer_name = case.get("reviewer", "Unknown")
                     if reviewer_name not in reviewer_cases:
                         reviewer_cases[reviewer_name] = {}
+                    if case_id in reviewer_cases[reviewer_name]:
+                        raise ValueError(
+                            f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                            f"case {case_id!r}. Use one submission per reviewer/case; "
+                            "repeated attempts need distinct run-level identities."
+                        )
                     reviewer_cases[reviewer_name][case_id] = {
                         "status": _normalize_status(case.get("status")),
                         "findings": _safe_list(case.get("findings")),
@@ -183,6 +183,12 @@ def _extract_reviewer_cases(
                     reviewer_name = rev.get("reviewer", "Unknown")
                     if reviewer_name not in reviewer_cases:
                         reviewer_cases[reviewer_name] = {}
+                    if case_id in reviewer_cases[reviewer_name]:
+                        raise ValueError(
+                            f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                            f"case {case_id!r}. Use one submission per reviewer/case; "
+                            "repeated attempts need distinct run-level identities."
+                        )
                     reviewer_cases[reviewer_name][case_id] = {
                         "status": _normalize_status(rev.get("status")),
                         "findings": _safe_list(rev.get("findings")),
@@ -203,6 +209,12 @@ def _extract_reviewer_cases(
                     case_id = entry.get("case_id")
                     if not case_id:
                         continue
+                    if case_id in reviewer_cases[reviewer_name]:
+                        raise ValueError(
+                            f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                            f"case {case_id!r}. Use one submission per reviewer/case; "
+                            "repeated attempts need distinct run-level identities."
+                        )
                     reviewer_cases[reviewer_name][case_id] = {
                         "status": _normalize_status(entry.get("status")),
                         "findings": _safe_list(entry.get("findings")),
@@ -233,6 +245,12 @@ def _extract_reviewer_cases(
                     reviewer_name = rev.get("reviewer", "Unknown")
                     if reviewer_name not in reviewer_cases:
                         reviewer_cases[reviewer_name] = {}
+                    if case_id in reviewer_cases[reviewer_name]:
+                        raise ValueError(
+                            f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                            f"case {case_id!r}. Use one submission per reviewer/case; "
+                            "repeated attempts need distinct run-level identities."
+                        )
                     reviewer_cases[reviewer_name][case_id] = {
                         "status": _normalize_status(rev.get("status")),
                         "findings": _safe_list(rev.get("findings")),
