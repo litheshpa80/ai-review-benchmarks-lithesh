@@ -148,6 +148,12 @@ def _extract_reviewer_cases(
                     continue
                 if reviewer_name not in reviewer_cases:
                     reviewer_cases[reviewer_name] = {}
+                if case_id in reviewer_cases[reviewer_name]:
+                    raise ValueError(
+                        f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                        f"case {case_id!r}. Use one submission per reviewer/case; "
+                        "repeated attempts need distinct run-level identities."
+                    )
                 reviewer_cases[reviewer_name][case_id] = {
                     "status": _normalize_status(review.get("status")),
                     "findings": _safe_list(review.get("findings")),
@@ -231,6 +237,12 @@ def _extract_reviewer_cases(
                     continue
                 if reviewer_name not in reviewer_cases:
                     reviewer_cases[reviewer_name] = {}
+                if case_id in reviewer_cases[reviewer_name]:
+                    raise ValueError(
+                        f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                        f"case {case_id!r}. Use one submission per reviewer/case; "
+                        "repeated attempts need distinct run-level identities."
+                    )
                 reviewer_cases[reviewer_name][case_id] = {
                     "status": _normalize_status(item.get("status")),
                     "findings": _safe_list(item.get("findings")),
