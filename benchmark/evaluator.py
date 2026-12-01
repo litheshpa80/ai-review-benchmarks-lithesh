@@ -99,7 +99,7 @@ def _fp_finding_fingerprint(finding: dict[str, Any], index: int) -> tuple[Any, .
       fingerprint so unrelated findings are not accidentally merged.
     """
     raw_desc = finding.get("description")
-    norm_desc = raw_desc.strip() if isinstance(raw_desc, str) and raw_desc.strip() else None
+    norm_desc = " ".join(raw_desc.casefold().split()) if isinstance(raw_desc, str) and raw_desc.strip() else None
 
     raw_id = finding.get("matched_bug_id")
     norm_id = str(raw_id).strip() if raw_id is not None and str(raw_id).strip() else None
@@ -148,6 +148,12 @@ def _extract_reviewer_cases(
                     continue
                 if reviewer_name not in reviewer_cases:
                     reviewer_cases[reviewer_name] = {}
+                if case_id in reviewer_cases[reviewer_name]:
+                    raise ValueError(
+                        f"Duplicate review submission for reviewer {reviewer_name!r}, "
+                        f"case {case_id!r}. Use one submission per reviewer/case; "
+                        "repeated attempts need distinct run-level identities."
+                    )
                 reviewer_cases[reviewer_name][case_id] = {
                     "status": _normalize_status(review.get("status")),
                     "findings": _safe_list(review.get("findings")),
@@ -288,14 +294,11 @@ def evaluate_benchmark(
     # Extract reviewer cases
     reviewer_cases = _extract_reviewer_cases(rev_data)
 
-    # If ground truth had no cases, fall back to case IDs from reviews
+    # Never infer a benchmark's answer key from reviewer submissions. Without
+    # at least one valid ground-truth case, every submitted case could be
+    # incorrectly treated as a clean control case.
     if not all_case_ids:
-        seen: set[str] = set()
-        for rev_map in reviewer_cases.values():
-            for cid in rev_map:
-                if cid not in seen:
-                    seen.add(cid)
-                    all_case_ids.append(cid)
+        raise ValueError("Ground truth must contain at least one valid case with a case_id.")
 
     gt_case_ids_set = set(all_case_ids)
 
